@@ -261,6 +261,16 @@
   root.querySelector("[data-act='check-m']").addEventListener("click", checkMeter);
   root.querySelector("[data-act='solve-m1']").addEventListener("click", function () { solveMeter(true); });
   root.querySelector("[data-act='solve-m']").addEventListener("click", function () { solveMeter(false); });
+  // Zäsur nach der dritten Hebung (6. Silbe) jedes Verses
+  syllables.forEach(function (s) { if (s.pos === 5) s.el.classList.add("z-after"); });
+  var zBtn = root.querySelector("[data-act='zaesur']");
+  zBtn.addEventListener("click", function () {
+    var on = !root.classList.contains("show-z");
+    root.classList.toggle("show-z", on);
+    zBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    zBtn.classList.toggle("active", on);
+    say(on ? "Die Zäsur ‖ liegt in jedem Vers nach der dritten Hebung. Vergleiche: Fällt sie immer mit einem Satzzeichen zusammen?" : "");
+  });
   root.querySelector("[data-act='check-r']").addEventListener("click", checkRhyme);
   root.querySelector("[data-act='solve-r']").addEventListener("click", solveRhyme);
   root.querySelectorAll("[data-clear]").forEach(function (b) {

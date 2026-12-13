@@ -490,3 +490,10 @@ dl.glossary dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px so
 .werkstatt[data-current="u"] .ws-poem { touch-action: none; user-select: none; -webkit-user-select: none; }
 .werkstatt[data-current="m"] .ws-syl { cursor: pointer; border-bottom: 1px dotted var(--border); }
 .werkstatt[data-current="m"] .ws-poem, .werkstatt[data-current="r"] .ws-poem { user-select: none; -webkit-user-select: none; }
+
+.ws-virgel { font-size: .85em; opacity: .7; }
+.werkstatt.show-z .ws-syl.z-after::after {
+  content: "‖"; position: absolute; right: -.55em; top: .05em;
+  color: var(--accent); font-weight: 700; font-family: var(--font-ui); pointer-events: none;
+}
+.werkstatt.show-z .ws-word:has(.z-after) { margin-right: .5em; }
