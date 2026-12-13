@@ -436,3 +436,57 @@ dl.glossary dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px so
 .ink.drawing .ink-canvas { touch-action: none; cursor: crosshair; }
 .ink-hint { font-size: .85rem; color: var(--muted); margin: .4rem 0 0; }
 @media print { .ink-tools, .ink-hint { display: none; } }
+
+/* ---------- Gedicht-Werkstatt (Zusatzstunde „Abend“) ---------- */
+.werkstatt { --u-zeit: #c58a00; --u-bild: #2f6fb5; --u-dunkel: #5b3f8c; --u-gott: #2e8b57; }
+@media (prefers-color-scheme: dark) { .werkstatt { --u-zeit: #f0c040; --u-bild: #7fb2ef; --u-dunkel: #b9a0ea; --u-gott: #6fcf97; } }
+.ws-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .6rem; }
+.ws-tabs button { min-height: 44px; font-weight: 600; }
+.ws-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .ws-tabs button.active { color: #1b1a18; } }
+.ws-howto { font-size: .92rem; color: var(--muted); margin: .2rem 0 .5rem; }
+.ws-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ws-tools button { min-height: 44px; }
+.ws-color { border-bottom-width: 4px; }
+.ws-color.c-zeit { border-bottom-color: var(--u-zeit); }
+.ws-color.c-bild { border-bottom-color: var(--u-bild); }
+.ws-color.c-dunkel { border-bottom-color: var(--u-dunkel); }
+.ws-color.c-gott { border-bottom-color: var(--u-gott); }
+.ws-tools button.active { outline: 3px solid var(--accent-2); outline-offset: 1px; font-weight: 600; }
+.ws-feedback { min-height: 1.4em; margin: .5rem 0; font-weight: 600; color: var(--accent-2); }
+.ws-box { margin-top: .4rem; }
+.ws-poem { font-family: var(--font-text); font-size: 1.12rem; overflow-x: auto; }
+.ws-stanza { margin-bottom: 1.1rem; }
+.ws-line { display: flex; align-items: flex-end; gap: .6rem; padding-top: 1.25rem; min-width: max-content; }
+.ws-num { width: 1.6rem; flex: none; text-align: right; color: var(--muted); font-family: var(--font-ui); font-size: .78rem; padding-bottom: .35rem; }
+.ws-line:not(.n5) .ws-num { visibility: hidden; }
+.ws-text { white-space: nowrap; line-height: 1.6; }
+.ws-word { text-decoration: none; border-radius: 2px; }
+.ws-word[class*="u-"] .ws-syl { text-decoration-line: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+.ws-word.u-zeit .ws-syl { text-decoration-color: var(--u-zeit); }
+.ws-word.u-bild .ws-syl { text-decoration-color: var(--u-bild); }
+.ws-word.u-dunkel .ws-syl { text-decoration-color: var(--u-dunkel); }
+.ws-word.u-gott .ws-syl { text-decoration-color: var(--u-gott); }
+.ws-syl { position: relative; display: inline-block; }
+.ws-syl::before {
+  position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+  font-family: var(--font-ui); font-size: .8rem; line-height: 1; white-space: nowrap; pointer-events: none;
+}
+.ws-syl.m-h::before { content: "x\0301"; color: var(--accent); font-weight: 700; font-size: .95rem; }
+.ws-syl.m-s::before { content: "x"; color: var(--muted); }
+.ws-syl.wrong { box-shadow: 0 0 0 2px #c0392b; border-radius: 3px; }
+.ws-syl.right::before { color: var(--ok); }
+.ws-virgel { color: var(--muted); }
+.ws-rhyme {
+  flex: none; width: 2.4rem; min-height: 2.2rem; padding: 0; margin-left: .4rem;
+  font-family: var(--font-ui); font-weight: 700; font-size: 1rem; border-radius: 8px;
+  visibility: hidden;
+}
+.ws-rhyme.empty { color: var(--muted); }
+.ws-rhyme.right { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.ws-rhyme.wrong { border-color: #c0392b; color: #c0392b; }
+.werkstatt[data-current="r"] .ws-rhyme { visibility: visible; }
+.werkstatt[data-current="r"] .ws-rhyme:not(.empty), .ws-rhyme:not(.empty) { visibility: visible; }
+.werkstatt[data-current="u"] .ws-poem { touch-action: none; user-select: none; -webkit-user-select: none; }
+.werkstatt[data-current="m"] .ws-syl { cursor: pointer; border-bottom: 1px dotted var(--border); }
+.werkstatt[data-current="m"] .ws-poem, .werkstatt[data-current="r"] .ws-poem { user-select: none; -webkit-user-select: none; }
