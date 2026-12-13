@@ -131,6 +131,15 @@
     });
   }
 
+  /* ---------- Versnummern: jede fünfte Zeile über alle Strophen zählen ---------- */
+  function initVerseNumbers() {
+    document.querySelectorAll(".poem").forEach(function (poem) {
+      poem.querySelectorAll(".line").forEach(function (line, i) {
+        if ((i + 1) % 5 === 0) line.classList.add("n5");
+      });
+    });
+  }
+
   /* ---------- Textmarker im Gedicht ----------
      Farbe wählen, dann Wörter antippen oder mit dem Finger bzw. der Maus
      darüberziehen. Funktioniert auf Tablets ohne Textauswahl. */
@@ -281,6 +290,7 @@
     initMatch();
     initNotes();
     initSelfcheck();
+    initVerseNumbers();
     initMarker();
     initGlossary();
   });

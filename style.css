@@ -227,7 +227,7 @@ details[open] summary { margin-bottom: .4rem; }
   position: absolute; left: 0; width: 1.8rem; text-align: right;
   color: var(--muted); font-family: var(--font-ui); font-size: .78rem; top: .35em;
 }
-.line:not(:nth-child(5n))::before { color: transparent; }
+.line:not(.n5)::before { color: transparent; }
 .poem.show-all-numbers .line::before { color: var(--muted); }
 .poem-source { font-size: .82rem; color: var(--muted); margin: .5rem 0 0; }
 
