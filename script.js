@@ -131,6 +131,101 @@
     });
   }
 
+  /* ---------- Schreibfläche (z. B. Betonungszeichen über einem Vers) ---------- */
+  function initInk() {
+    document.querySelectorAll(".ink[data-ink]").forEach(function (box) {
+      var key = "ink:" + box.getAttribute("data-ink");
+      var area = box.querySelector(".ink-area");
+      var canvas = box.querySelector(".ink-canvas");
+      var ctx = canvas.getContext("2d");
+      var penBtn = box.querySelector("[data-ink-pen]");
+      var strokes = [];
+      try { strokes = JSON.parse(store.get(key) || "[]") || []; } catch (e) { strokes = []; }
+      var active = false, current = null, sawPen = false;
+
+      function size() {
+        var r = area.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(r.width * dpr);
+        canvas.height = Math.round(r.height * dpr);
+        canvas.style.width = r.width + "px";
+        canvas.style.height = r.height + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redraw();
+      }
+      function inkColor() {
+        return getComputedStyle(box).getPropertyValue("--ink-color").trim() || "#b3261e";
+      }
+      function drawStroke(st) {
+        if (!st.length) return;
+        ctx.strokeStyle = inkColor();
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(st[0][0], st[0][1]);
+        if (st.length === 1) ctx.lineTo(st[0][0] + 0.1, st[0][1] + 0.1);
+        for (var i = 1; i < st.length; i++) ctx.lineTo(st[i][0], st[i][1]);
+        ctx.stroke();
+      }
+      function redraw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        strokes.forEach(drawStroke);
+      }
+      function save() {
+        if (strokes.length) store.set(key, JSON.stringify(strokes));
+        else store.remove(key);
+      }
+      function pos(e) {
+        var r = canvas.getBoundingClientRect();
+        return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10];
+      }
+      function setActive(on) {
+        active = on;
+        box.classList.toggle("drawing", on);
+        penBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        penBtn.classList.toggle("active", on);
+      }
+      penBtn.addEventListener("click", function () { setActive(!active); });
+      box.querySelector("[data-ink-undo]").addEventListener("click", function () {
+        strokes.pop(); redraw(); save();
+      });
+      box.querySelector("[data-ink-clear]").addEventListener("click", function () {
+        strokes = []; redraw(); save();
+      });
+
+      canvas.addEventListener("pointerdown", function (e) {
+        if (!active) return;
+        if (e.pointerType === "pen") sawPen = true;
+        else if (e.pointerType === "touch" && sawPen) return; // Handballen ignorieren, wenn ein Stift benutzt wird
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        current = { id: e.pointerId, pts: [pos(e)] };
+        strokes.push(current.pts);
+        redraw();
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!current || e.pointerId !== current.id) return;
+        e.preventDefault();
+        var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        if (!evs.length) evs = [e];
+        evs.forEach(function (ev) { current.pts.push(pos(ev)); });
+        redraw();
+      });
+      function end(e) {
+        if (!current || (e && e.pointerId !== current.id)) return;
+        current = null;
+        save();
+      }
+      canvas.addEventListener("pointerup", end);
+      canvas.addEventListener("pointercancel", end);
+
+      size();
+      window.addEventListener("resize", size);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    });
+  }
+
   /* ---------- Versnummern: jede fünfte Zeile über alle Strophen zählen ---------- */
   function initVerseNumbers() {
     document.querySelectorAll(".poem").forEach(function (poem) {
@@ -291,6 +386,7 @@
     initNotes();
     initSelfcheck();
     initVerseNumbers();
+    initInk();
     initMarker();
     initGlossary();
   });

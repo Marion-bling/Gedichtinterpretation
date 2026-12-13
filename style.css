@@ -415,3 +415,24 @@ dl.glossary dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px so
   .lk-toolbar, .lk-bank, .lk-status { display: none; }
   .lk-scroll { height: auto; overflow: visible; border: 0; }
 }
+
+/* ---------- Schreibfläche für Betonungszeichen ---------- */
+.ink { --ink-color: #b3261e; margin: .5rem 0 1rem; }
+@media (prefers-color-scheme: dark) { .ink { --ink-color: #ff8a80; } }
+.ink-tools { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.ink-tools button { min-height: 44px; }
+.ink-tools button.active { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+.ink-scroll { overflow-x: auto; }
+.ink-area {
+  position: relative; display: inline-block; min-width: 100%; box-sizing: border-box;
+  background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+}
+.ink.drawing .ink-area { border-style: solid; border-color: var(--accent-2); }
+.ink-text {
+  margin: 0; padding: 3.2rem 1.2rem 1.2rem; white-space: nowrap;
+  font-family: var(--font-text); font-size: 1.7rem; letter-spacing: .04em; word-spacing: .25em;
+}
+.ink-canvas { position: absolute; left: 0; top: 0; touch-action: auto; }
+.ink.drawing .ink-canvas { touch-action: none; cursor: crosshair; }
+.ink-hint { font-size: .85rem; color: var(--muted); margin: .4rem 0 0; }
+@media print { .ink-tools, .ink-hint { display: none; } }
