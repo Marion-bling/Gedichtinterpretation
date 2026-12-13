@@ -131,91 +131,120 @@
     });
   }
 
-  /* ---------- Textmarker im Gedicht ---------- */
-  var lastRange = null;
-
-  function rangeInside(container, range) {
-    return range && container.contains(range.commonAncestorContainer);
-  }
-
-  function textNodesIn(container, range) {
-    var nodes = [];
-    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
-    var n;
-    while ((n = walker.nextNode())) {
-      if (range.intersectsNode(n) && n.nodeValue.length) nodes.push(n);
-    }
-    return nodes;
-  }
-
-  function applyMark(container, range, color) {
-    textNodesIn(container, range).forEach(function (node) {
-      var start = node === range.startContainer ? range.startOffset : 0;
-      var end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
-      if (start >= end) return;
-      var mid = node;
-      if (start > 0) mid = node.splitText(start);
-      if (end - start < mid.nodeValue.length) mid.splitText(end - start);
-      if (!mid.nodeValue.trim()) return;
-      var parent = mid.parentNode;
-      if (parent.tagName === "MARK") {
-        if (color === "erase") {
-          unwrap(parent);
-        } else {
-          parent.className = color;
-        }
-        return;
-      }
-      if (color === "erase") return;
-      var mark = document.createElement("mark");
-      mark.className = color;
-      parent.insertBefore(mark, mid);
-      mark.appendChild(mid);
-    });
-    container.normalize();
-  }
-
-  function unwrap(el) {
-    var parent = el.parentNode;
-    while (el.firstChild) parent.insertBefore(el.firstChild, el);
-    parent.removeChild(el);
-  }
-
+  /* ---------- Textmarker im Gedicht ----------
+     Farbe wählen, dann Wörter antippen oder mit dem Finger bzw. der Maus
+     darüberziehen. Funktioniert auf Tablets ohne Textauswahl. */
   function initMarker() {
     var boxes = document.querySelectorAll(".poem-box[data-marker]");
     if (!boxes.length) return;
 
-    document.addEventListener("selectionchange", function () {
-      var sel = window.getSelection();
-      if (sel && sel.rangeCount && !sel.isCollapsed) lastRange = sel.getRangeAt(0).cloneRange();
-    });
-
     boxes.forEach(function (box) {
       var poem = box.querySelector(".poem");
-      var key = "marks:" + box.dataset.marker + ":" + (box.dataset.version || "1");
-      var saved = store.get(key);
-      if (saved) poem.innerHTML = saved;
+      var tools = box.querySelector(".marker-tools");
+      var key = "marks2:" + box.dataset.marker + ":" + (box.dataset.version || "1");
+      var marks = {};
+      try { marks = JSON.parse(store.get(key) || "{}") || {}; } catch (e) { marks = {}; }
 
-      box.querySelectorAll("[data-color]").forEach(function (btn) {
-        btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      /* Wörter einzeln ansprechbar machen */
+      var idx = 0;
+      poem.querySelectorAll(".line").forEach(function (line) {
+        var text = line.textContent;
+        line.textContent = "";
+        text.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { line.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement("span");
+          w.className = "w";
+          w.setAttribute("data-i", String(idx++));
+          w.textContent = part;
+          line.appendChild(w);
+        });
+      });
+      var words = poem.querySelectorAll(".w");
+
+      function paintAll() {
+        words.forEach(function (w) {
+          var c = marks[w.getAttribute("data-i")];
+          w.className = "w" + (c ? " mk " + c : "");
+        });
+      }
+      function save() {
+        if (Object.keys(marks).length) store.set(key, JSON.stringify(marks));
+        else store.remove(key);
+      }
+      paintAll();
+
+      /* Hinweiszeile */
+      var hint = document.createElement("p");
+      hint.className = "marker-hint";
+      hint.setAttribute("aria-live", "polite");
+      hint.textContent = "Erst eine Farbe wählen, dann Wörter antippen oder mit dem Finger darüberziehen.";
+      tools.insertAdjacentElement("afterend", hint);
+
+      var tool = null;
+      var colorBtns = box.querySelectorAll("[data-color]");
+      function setTool(t) {
+        tool = t;
+        colorBtns.forEach(function (b) {
+          var on = b.dataset.color === t;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        poem.classList.toggle("marking", !!t);
+        if (!t) hint.textContent = "Markieren beendet. Zum Weitermachen wieder eine Farbe wählen.";
+        else if (t === "erase") hint.textContent = "Radierer aktiv: Markierte Wörter antippen oder darüberziehen. Zum Beenden den Radierer noch einmal antippen.";
+        else hint.textContent = "Farbe aktiv: Wörter antippen oder mit dem Finger darüberziehen. Zum Beenden die Farbe noch einmal antippen.";
+      }
+      colorBtns.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", "false");
         btn.addEventListener("click", function () {
-          var sel = window.getSelection();
-          var range = sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0) : lastRange;
-          if (!rangeInside(poem, range)) {
-            window.alert("Markiere zuerst eine Textstelle im Gedicht und tippe dann auf eine Farbe.");
-            return;
-          }
-          applyMark(poem, range, btn.dataset.color);
-          if (sel) sel.removeAllRanges();
-          lastRange = null;
-          store.set(key, poem.innerHTML);
+          setTool(tool === btn.dataset.color ? null : btn.dataset.color);
         });
       });
 
+      /* Malen mit Finger, Stift oder Maus */
+      var painting = false, stroke = null, last = null;
+      function paint(w) {
+        if (!w || w === last) return;
+        last = w;
+        var i = w.getAttribute("data-i");
+        if (stroke === "erase") delete marks[i];
+        else marks[i] = stroke;
+        var c = marks[i];
+        w.className = "w" + (c ? " mk " + c : "");
+      }
+      function wordAt(x, y) {
+        var el = document.elementFromPoint(x, y);
+        var w = el && el.closest ? el.closest(".w") : null;
+        return w && poem.contains(w) ? w : null;
+      }
+      poem.addEventListener("pointerdown", function (e) {
+        if (!tool) return;
+        var w = e.target.closest(".w");
+        if (!w) return;
+        e.preventDefault();
+        painting = true; last = null;
+        // Antippen eines Wortes, das schon diese Farbe hat, entfernt die Farbe wieder
+        stroke = (tool !== "erase" && marks[w.getAttribute("data-i")] === tool) ? "erase" : tool;
+        paint(w);
+      });
+      poem.addEventListener("pointermove", function (e) {
+        if (!painting) return;
+        e.preventDefault();
+        paint(wordAt(e.clientX, e.clientY));
+      });
+      function end() {
+        if (!painting) return;
+        painting = false; last = null;
+        save();
+      }
+      document.addEventListener("pointerup", end);
+      document.addEventListener("pointercancel", end);
+
       var clear = box.querySelector("[data-clear]");
       if (clear) clear.addEventListener("click", function () {
-        poem.querySelectorAll("mark").forEach(unwrap);
-        poem.normalize();
+        marks = {};
+        paintAll();
         store.remove(key);
       });
 

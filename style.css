@@ -236,6 +236,16 @@ mark.yellow { background: var(--mark-yellow); }
 mark.blue { background: var(--mark-blue); }
 mark.green { background: var(--mark-green); }
 mark.red { background: var(--mark-red); }
+.w { border-radius: 3px; }
+.w.mk { padding: 0 .12em; margin: 0 -.12em; }
+.w.yellow { background: var(--mark-yellow); }
+.w.blue { background: var(--mark-blue); }
+.w.green { background: var(--mark-green); }
+.w.red { background: var(--mark-red); }
+.poem.marking { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.marker-tools button { min-height: 40px; }
+.marker-tools button.active { outline: 3px solid var(--accent-2); outline-offset: 1px; font-weight: 600; }
+.marker-hint { font-size: .88rem; color: var(--muted); margin: -.4rem 0 .9rem; }
 
 .marker-tools {
   display: flex; flex-wrap: wrap; gap: .4rem; align-items: center;
