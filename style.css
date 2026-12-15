@@ -497,3 +497,12 @@ dl.glossary dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px so
   color: var(--accent); font-weight: 700; font-family: var(--font-ui); pointer-events: none;
 }
 .werkstatt.show-z .ws-word:has(.z-after) { margin-right: .5em; }
+
+/* ---------- Passwortgeschützte Lösung ---------- */
+.lock-form { margin: .4rem 0 .2rem; }
+.lock-form label { display: block; margin-bottom: .4rem; }
+.lock-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lock-row input { font: inherit; padding: .5rem .7rem; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); flex: 1 1 14rem; max-width: 20rem; }
+.lock-row button { min-height: 44px; }
+.lock-msg { min-height: 1.3em; margin: .4rem 0 0; color: #c0392b; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .lock-msg { color: #ff8a80; } }

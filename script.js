@@ -226,6 +226,60 @@
     });
   }
 
+  /* ---------- Passwortgeschützte Lösungen ----------
+     Der Text liegt verschlüsselt (AES-GCM, Schlüssel aus dem Passwort per PBKDF2)
+     in der Seite und wird erst mit dem richtigen Passwort lesbar. */
+  function initLocks() {
+    var boxes = document.querySelectorAll(".locked[data-cipher]");
+    if (!boxes.length) return;
+    function bytes(b64) {
+      var bin = atob(b64), out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function decrypt(box, pw) {
+      if (!window.crypto || !crypto.subtle) return Promise.reject(new Error("nocrypto"));
+      return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
+        .then(function (base) {
+          return crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: bytes(box.dataset.salt), iterations: parseInt(box.dataset.iter, 10), hash: "SHA-256" },
+            base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        })
+        .then(function (key) {
+          return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(box.dataset.iv) }, key, bytes(box.dataset.cipher));
+        })
+        .then(function (buf) { return new TextDecoder().decode(buf); });
+    }
+    boxes.forEach(function (box) {
+      var form = box.querySelector(".lock-form");
+      var input = form.querySelector("input");
+      var msg = form.querySelector(".lock-msg");
+      var content = box.querySelector(".lock-content");
+      var key = "unlock:" + box.dataset.lock;
+      function open(pw, quiet) {
+        return decrypt(box, pw).then(function (html) {
+          content.innerHTML = html;
+          form.hidden = true;
+          box.classList.add("unlocked");
+          store.set(key, pw);
+        }, function (err) {
+          if (quiet) { store.remove(key); return; }
+          msg.textContent = err && err.message === "nocrypto"
+            ? "Dieser Browser kann die Lösung nicht öffnen. Bitte einen aktuellen Browser verwenden."
+            : "Das Passwort stimmt nicht. Achte auf Groß- und Kleinschreibung.";
+          input.select();
+        });
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        msg.textContent = "";
+        if (input.value) open(input.value, false);
+      });
+      var saved = store.get(key);
+      if (saved) open(saved, true);
+    });
+  }
+
   /* ---------- Versnummern: jede fünfte Zeile über alle Strophen zählen ---------- */
   function initVerseNumbers() {
     document.querySelectorAll(".poem").forEach(function (poem) {
@@ -386,6 +440,7 @@
     initNotes();
     initSelfcheck();
     initVerseNumbers();
+    initLocks();
     initInk();
     initMarker();
     initGlossary();
