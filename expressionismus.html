@@ -92,7 +92,7 @@
       <textarea data-save="m3-a1" placeholder="Unser Bild: … Merkmale, die wir erkennen: …"></textarea>
     </div>
 
-    <div class="poem-box" data-marker="weltende" data-version="1">
+    <div class="poem-box ink ink-poem" data-marker="weltende" data-version="1" data-ink="m3-weltende">
       <h3 class="poem-title">Weltende</h3>
       <p class="poem-meta">Jakob van Hoddis, 1911</p>
       <div class="marker-tools" aria-label="Textmarker">
@@ -104,6 +104,14 @@
         <button data-color="erase">Radierer</button>
         <button data-clear>Alles löschen</button>
       </div>
+      <div class="ink-tools">
+        <button type="button" data-ink-pen aria-pressed="false">✎ Mit dem Stift schreiben</button>
+        <button type="button" data-ink-undo>Stift: Rückgängig</button>
+        <button type="button" data-ink-clear>Stift: Alles löschen</button>
+      </div>
+      <p class="ink-hint">Mit dem Stift (Apple Pencil, Finger oder Maus) über den Silben das Metrum (x́ und x) und rechts neben den Versenden das Reimschema (a, b …) eintragen. Zum Farbig-Markieren den Stift wieder ausschalten.</p>
+      <div class="ink-scroll">
+      <div class="ink-area">
       <div class="poem show-all-numbers">
         <div class="stanza">
           <span class="line">Dem Bürger fliegt vom spitzen Kopf der Hut,</span>
@@ -117,6 +125,9 @@
           <span class="line">Die meisten Menschen haben einen Schnupfen.</span>
           <span class="line">Die Eisenbahnen fallen von den Brücken.</span>
         </div>
+      </div>
+        <canvas class="ink-canvas" aria-label="Schreibfläche über dem Gedicht für Metrum und Reimschema"></canvas>
+      </div>
       </div>
       <p class="poem-source">Text gemeinfrei.</p>
     </div>

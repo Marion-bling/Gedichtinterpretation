@@ -432,8 +432,8 @@ dl.glossary dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px so
   margin: 0; padding: 3.2rem 1.2rem 1.2rem; white-space: nowrap;
   font-family: var(--font-text); font-size: 1.7rem; letter-spacing: .04em; word-spacing: .25em;
 }
-.ink-canvas { position: absolute; left: 0; top: 0; touch-action: auto; }
-.ink.drawing .ink-canvas { touch-action: none; cursor: crosshair; }
+.ink-canvas { position: absolute; left: 0; top: 0; touch-action: auto; pointer-events: none; }
+.ink.drawing .ink-canvas { touch-action: none; cursor: crosshair; pointer-events: auto; }
 .ink-hint { font-size: .85rem; color: var(--muted); margin: .4rem 0 0; }
 @media print { .ink-tools, .ink-hint { display: none; } }
 
@@ -506,3 +506,11 @@ dl.glossary dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px so
 .lock-row button { min-height: 44px; }
 .lock-msg { min-height: 1.3em; margin: .4rem 0 0; color: #c0392b; font-weight: 600; }
 @media (prefers-color-scheme: dark) { .lock-msg { color: #ff8a80; } }
+
+/* Gedicht mit Schreibfläche: Platz über den Versen (Metrum) und rechts (Reimschema) */
+.ink-poem .ink-tools { margin-top: .4rem; }
+.ink-poem .ink-hint { margin: 0 0 .6rem; }
+.ink-poem .ink-area { padding: .4rem 6rem .6rem .4rem; }
+.ink-poem .poem { white-space: nowrap; line-height: 1.5; font-size: 1.25rem; word-spacing: .15em; }
+.ink-poem .line { padding-top: 1.6em; }
+.ink-poem .line::before { top: 2.55rem; }
